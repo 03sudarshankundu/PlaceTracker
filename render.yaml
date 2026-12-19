@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: placetracker
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python backend/server.py
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+    # Note: Render's free plan uses an ephemeral filesystem (DB resets on redeploy).
+    # For permanent SQLite storage, upgrade to a Starter plan, add a Persistent Disk
+    # mounted at /var/data, and set DATABASE_PATH=/var/data/placetrack.db.

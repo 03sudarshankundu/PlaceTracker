@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Makes the website scale properly on phones and tablets -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlaceTracker — Placement &amp; Internship Tracker</title>
+  <!-- Inline magenta favicon so there are no 404 console warnings -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c2185b'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='Arial,sans-serif' font-size='38' font-weight='700'%3EP%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Clean modern font (falls back to system fonts when offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Link to our separate CSS file -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- ========== HEADER ========== -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">P</div>
+        <div>
+          <h1>Place<span>Tracker</span></h1>
+          <p>Track your BTech job &amp; internship applications in one place</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="status-badge" id="backendStatus" title="Current data storage mode">
+          <span class="status-dot"></span>
+          <span id="backendStatusText">Connecting...</span>
+        </span>
+
+        <button
+          type="button"
+          class="btn btn-secondary btn-icon"
+          id="themeToggleBtn"
+          title="Switch light / dark theme"
+          aria-label="Switch light or dark theme"
+        >
+          🌙
+        </button>
+
+        <button type="button" class="btn btn-primary" id="openAddModalBtn">
+          <span>＋</span> Add Application
+        </button>
+      </div>
+    </header>
+
+    <!-- ========== STATS STRIP (4 cards) ========== -->
+    <section class="stats-strip" aria-label="Application statistics">
+      <div class="stat-card stat-total">
+        <div>
+          <div class="stat-label">Total Applications</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-icon" aria-hidden="true">📋</div>
+      </div>
+
+      <div class="stat-card stat-interviews">
+        <div>
+          <div class="stat-label">Interviews</div>
+          <div class="stat-value" id="statInterviews">0</div>
+        </div>
+        <div class="stat-icon" aria-hidden="true">💬</div>
+      </div>
+
+      <div class="stat-card stat-offers">
+        <div>
+          <div class="stat-label">Offers</div>
+          <div class="stat-value" id="statOffers">0</div>
+        </div>
+        <div class="stat-icon" aria-hidden="true">🎉</div>
+      </div>
+
+      <div class="stat-card stat-package">
+        <div>
+          <div class="stat-label">Highest Package</div>
+          <div class="stat-value" id="statHighest">0 LPA</div>
+        </div>
+        <div class="stat-icon" aria-hidden="true">💰</div>
+      </div>
+    </section>
+
+    <!-- ========== PIPELINE PROGRESS BAR ========== -->
+    <section class="progress-panel" aria-label="Application stage breakdown">
+      <div class="progress-header">
+        <span class="progress-title">Pipeline Overview</span>
+        <span class="progress-subtitle" id="progressSummary">0 active applications</span>
+      </div>
+      <div class="progress-bar" id="progressBar"></div>
+      <div class="progress-legend" id="progressLegend"></div>
+    </section>
+
+    <!-- ========== TOOLBAR (Search, Type Filter, Sort, Backup, Clear) ========== -->
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search company or role..."
+            aria-label="Search applications by company or role"
+          />
+          <button
+            type="button"
+            id="clearSearchBtn"
+            class="search-clear"
+            title="Clear search"
+            aria-label="Clear search"
+          >
+            ×
+          </button>
+        </div>
+
+        <!-- Filter pills for All / Full-Time / Internship -->
+        <div class="filter-pills" role="group" aria-label="Filter by opportunity type">
+          <button type="button" class="pill active" data-type="All">All</button>
+          <button type="button" class="pill" data-type="Full-Time">Full-Time</button>
+          <button type="button" class="pill" data-type="Internship">Internship</button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <select id="sortSelect" class="toolbar-select" aria-label="Sort applications">
+          <option value="newest">Sort: Newest applied</option>
+          <option value="oldest">Sort: Oldest applied</option>
+          <option value="package">Sort: Highest LPA</option>
+          <option value="deadline">Sort: Next deadline</option>
+          <option value="company">Sort: Company (A–Z)</option>
+        </select>
+
+        <button type="button" class="btn btn-secondary" id="exportCsvBtn" title="Download Excel/CSV file">
+          ⬇️ CSV
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="exportJsonBtn" title="Download backup JSON">
+          💾 Backup
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="importJsonBtn" title="Restore from JSON backup">
+          📂 Restore
+        </button>
+        <!-- Hidden file input triggered by the Restore button -->
+        <input type="file" id="importFileInput" accept=".json" hidden />
+
+        <button type="button" class="btn btn-danger-outline" id="clearAllBtn">
+          🗑️ Clear all
+        </button>
+      </div>
+    </section>
+
+    <!-- Helpful tip shown above the board -->
+    <div class="board-hint">
+      <span>💡 Tip: Drag &amp; drop cards between columns (or use the dropdown on mobile). Press <kbd>N</kbd> to add quickly.</span>
+      <button type="button" class="link-btn" id="loadSamplesBtn" hidden>Load 3 sample applications</button>
+    </div>
+
+    <!-- ========== 5-COLUMN BOARD (Filled by script.js) ========== -->
+    <main class="board" id="board" aria-label="Placement tracker board"></main>
+
+    <footer class="footer" id="footerText">
+      Connected to your local Python + SQLite backend (falls back to browser localStorage if opened offline).
+    </footer>
+  </div>
+
+  <!-- ========== ADD / EDIT MODAL FORM ========== -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Application</h2>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close form">×</button>
+      </div>
+
+      <form id="applicationForm">
+        <div class="modal-body">
+          <!-- Hidden input stores the ID when editing an existing card -->
+          <input type="hidden" id="appId" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="companyInput">Company Name *</label>
+              <input
+                type="text"
+                id="companyInput"
+                placeholder="e.g., Razorpay"
+                required
+                maxlength="80"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="roleInput">Role *</label>
+              <input
+                type="text"
+                id="roleInput"
+                placeholder="e.g., SDE Intern"
+                required
+                maxlength="80"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="typeInput">Type</label>
+              <select id="typeInput">
+                <option value="Full-Time">Full-Time</option>
+                <option value="Internship">Internship</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="packageInput">Package (LPA)</label>
+              <input
+                type="number"
+                id="packageInput"
+                placeholder="e.g., 14.5"
+                step="0.1"
+                min="0"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dateInput">Application Date *</label>
+              <input type="date" id="dateInput" required />
+            </div>
+
+            <div class="form-group">
+              <label for="deadlineInput">Next Deadline (Optional)</label>
+              <input type="date" id="deadlineInput" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="statusInput">Stage</label>
+            <select id="statusInput">
+              <option value="Applied">Applied</option>
+              <option value="Online Test">Online Test</option>
+              <option value="Interview">Interview</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="notesInput">Notes</label>
+            <textarea
+              id="notesInput"
+              placeholder="Referral name, OA link, interview topics..."
+              maxlength="400"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">Save Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== TOAST MESSAGE ========== -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Link to our separate JavaScript file -->
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# PlaceTracker has zero third-party Python dependencies.
+# It uses only Python's standard library (http.server, sqlite3, json, csv, etc.).
+# Requirement: Python 3.10+
+#
+# Kept for deployment platforms (Render, Railway, etc.) that expect requirements.txt.
